@@ -1,5 +1,6 @@
 // Proxy Gemini + pemotongan kredit di server (1 kata jawaban AI = 1 kredit)
 const MODELS = { chat: 'gemini-3.5-flash-lite', website: 'gemini-3.5-flash', code: 'gemini-3.8-flash' };
+const WEB_EXTRA = ['gemini-4-hydrogen']; // model tambahan yang boleh dipilih untuk Buat Website
 const BUSY = [429, 500, 502, 503, 504]; // kode error Gemini saat server sibuk
 const FORMAT =
   'Balas PERSIS dengan format ini, tanpa teks apa pun di luar tag:\n' +
@@ -52,6 +53,7 @@ export async function onRequestPost(context) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'Permintaan tidak valid.' }, 400); }
   const mode = MODELS[body.mode] ? body.mode : 'chat';
+  const model = mode === 'website' && WEB_EXTRA.includes(body.model) ? body.model : MODELS[mode];
   const msgs = Array.isArray(body.messages) ? body.messages.slice(-14) : [];
   const contents = msgs
     .filter((m) => m && typeof m.t === 'string' && m.t.trim())
@@ -60,7 +62,7 @@ export async function onRequestPost(context) {
 
   let r;
   try {
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELS[mode]}:streamGenerateContent?alt=sse`, {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({
