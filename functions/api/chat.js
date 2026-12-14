@@ -1,6 +1,8 @@
 // Proxy Gemini + pemotongan kredit di server (1 kata jawaban AI = 1 kredit)
 const MODELS = { chat: 'gemini-3.5-flash-lite', website: 'gemini-3.5-flash', code: 'gemini-3.8-flash' };
 const WEB_EXTRA = ['gemini-4-hydrogen']; // model tambahan yang boleh dipilih untuk Buat Website
+// harga kredit per kata; model lain 1 kredit
+const RATE = { 'gemini-4-hydrogen': 53, 'gemini-3.5-flash': 23 };
 const BUSY = [429, 500, 502, 503, 504]; // kode error Gemini saat server sibuk
 const FORMAT =
   'Balas PERSIS dengan format ini, tanpa teks apa pun di luar tag:\n' +
@@ -77,6 +79,7 @@ export async function onRequestPost(context) {
     return json({ error: 'Gemini ' + r.status + ': ' + (await r.text()).slice(0, 200) }, 502);
   }
 
+  const rate = RATE[model] || 1;
   // 4) teruskan stream sambil menghitung kata, lalu potong kredit
   const { readable, writable } = new TransformStream();
   const w = writable.getWriter(), enc = new TextEncoder();
@@ -101,14 +104,14 @@ export async function onRequestPost(context) {
           }
         }
         if (out) await w.write(enc.encode(out));
-        if (used >= bal.bal) cut = true;
+        if (used * rate >= bal.bal) cut = true;
       }
     } catch (e) { alive = false; }
     try { rd.cancel(); } catch (e) {}
     let left = bal.bal;
-    try { left = await rpc(env, 'spend_credits', { p_user: uid, p_amount: used }); } catch (e) {}
+    try { left = await rpc(env, 'spend_credits', { p_user: uid, p_amount: Math.min(used * rate, bal.bal) }); } catch (e) {}
     if (alive) {
-      try { await w.write(enc.encode('data: ' + JSON.stringify({ airlva: { credits: left, used: Math.min(used, bal.bal), cut } }) + '\n\n')); } catch (e) {}
+      try { await w.write(enc.encode('data: ' + JSON.stringify({ airlva: { credits: left, used: Math.min(used * rate, bal.bal), cut } }) + '\n\n')); } catch (e) {}
     }
     try { await w.close(); } catch (e) {}
   };
