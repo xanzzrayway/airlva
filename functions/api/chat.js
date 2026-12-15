@@ -6,7 +6,8 @@ const RATE = { 'gemini-4-hydrogen': 53, 'gemini-3.5-flash': 23 };
 const BUSY = [429, 500, 502, 503, 504]; // kode error Gemini saat server sibuk
 const FORMAT =
   'Balas PERSIS dengan format ini, tanpa teks apa pun di luar tag:\n' +
-  '<tugas>\n- langkah 1\n- langkah 2\n</tugas>\n<hasil>\n...isi hasil...\n</hasil>\n' +
+  '<tugas>\n- langkah 1\n- langkah 2\n</tugas>\n<hasil>\n...isi hasil...\n</hasil>\n<saran>\n- saran 1\n- saran 2\n- saran 3\n</saran>\n' +
+  'Isi <saran> dengan 3 saran lanjutan, tiap saran maksimal 4 kata dan berupa perintah yang bisa langsung dikirim pengguna. Contoh gaya (jangan disalin, sesuaikan dengan hasilnya): "Tambahin tombol", "UI lebih keren", "Animasi lebih bagus". ' +
   'Isi <tugas> dengan 3 sampai 6 langkah pendek (maksimal 6 kata per langkah) yang menggambarkan apa yang kamu pikirkan dan kerjakan untuk permintaan ini. ' +
   'Awali tiap langkah dengan kata kerja berimbuhan. Contoh gaya saja (jangan disalin, buat sendiri sesuai permintaan): ' +
   '"Memikirkan tampilan website", "Membuat langkah", "Menyusun struktur halaman", "Menulis kode", "Menguji tombol".';
