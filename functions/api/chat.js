@@ -70,7 +70,7 @@ export async function onRequestPost(context) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM[mode] + ' Tulis ringkasan proses berpikirmu dalam bahasa Indonesia.' }] },
+        systemInstruction: { parts: [{ text: SYSTEM[mode] + ' Jangan menulis ringkasan proses berpikir di dalam jawaban; tulis jawaban saja sesuai format.' }] },
         contents,
         generationConfig: { maxOutputTokens: 16384, thinkingConfig: { includeThoughts: true } },
       }),
