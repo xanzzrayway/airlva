@@ -7,7 +7,9 @@ const BUSY = [429, 500, 502, 503, 504]; // kode error Gemini saat server sibuk
 const FORMAT =
   'Balas PERSIS dengan format ini, tanpa teks apa pun di luar tag:\n' +
   '<tugas>\n- langkah 1\n- langkah 2\n</tugas>\n<hasil>\n...isi hasil...\n</hasil>\n' +
-  'Isi <tugas> dengan 3 sampai 6 langkah pendek (maksimal 8 kata per langkah).';
+  'Isi <tugas> dengan 3 sampai 6 langkah pendek (maksimal 6 kata per langkah) yang menggambarkan apa yang kamu pikirkan dan kerjakan untuk permintaan ini. ' +
+  'Awali tiap langkah dengan kata kerja berimbuhan. Contoh gaya saja (jangan disalin, buat sendiri sesuai permintaan): ' +
+  '"Memikirkan tampilan website", "Membuat langkah", "Menyusun struktur halaman", "Menulis kode", "Menguji tombol".';
 const SYSTEM = {
   chat: 'Kamu AirLva, teman ngobrol santai. Jawab dalam bahasa Indonesia yang santai, singkat, dan ramah. Jangan pakai format markdown berat.',
   website:
@@ -68,9 +70,9 @@ export async function onRequestPost(context) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM[mode] }] },
+        systemInstruction: { parts: [{ text: SYSTEM[mode] + ' Tulis ringkasan proses berpikirmu dalam bahasa Indonesia.' }] },
         contents,
-        generationConfig: { maxOutputTokens: 16384 },
+        generationConfig: { maxOutputTokens: 16384, thinkingConfig: { includeThoughts: true } },
       }),
     });
   } catch (e) { return json({ error: 'Server Terlalu Berat, coba lagi nanti' }, 503); }
@@ -99,7 +101,7 @@ export async function onRequestPost(context) {
           if (l.startsWith('data:')) {
             try {
               const j = JSON.parse(l.slice(5));
-              (((j.candidates || [{}])[0].content || {}).parts || []).forEach((p) => { if (p.text) count(p.text); });
+              (((j.candidates || [{}])[0].content || {}).parts || []).forEach((p) => { if (p.text && !p.thought) count(p.text); });
             } catch (e) {}
           }
         }
