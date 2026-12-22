@@ -1,8 +1,8 @@
 // Proxy Gemini + pemotongan kredit di server (1 kata jawaban AI = 1 kredit)
 const MODELS = { chat: 'gemini-3.5-flash-lite', website: 'gemini-3.5-flash', code: 'gemini-3.8-flash' };
-const WEB_EXTRA = ['gemini-4-hydrogen']; // model tambahan yang boleh dipilih untuk Buat Website
+const WEB_EXTRA = ['gemini-4-hydrogen', 'gemini-4-argon']; // model tambahan yang boleh dipilih untuk Buat Website
 // harga kredit per kata; model lain 1 kredit
-const RATE = { 'gemini-4-hydrogen': 53, 'gemini-3.5-flash': 23 };
+const RATE = { 'gemini-4-argon': 100, 'gemini-4-hydrogen': 53, 'gemini-3.5-flash': 23 };
 const BUSY = [429, 500, 502, 503, 504]; // kode error Gemini saat server sibuk
 const FORMAT =
   'Balas PERSIS dengan format ini, tanpa teks apa pun di luar tag:\n' +
